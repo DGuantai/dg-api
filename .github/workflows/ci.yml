@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+    branches: ["develop", "main"]
+
+jobs:
+  test-lint-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        working-directory: api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        working-directory: api
+        run: |
+          ruff check .
+
+      - name: Run tests (pytest)
+        working-directory: api
+        run: |
+          pytest -q
+
+      - name: Build Docker image
+        run: |
+          docker build -t dg-api:ci ./api

@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: dg
+      POSTGRES_PASSWORD: dg
+      POSTGRES_DB: dg_api
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dg -d dg_api"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  dg-api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
+    environment:
+      APP_NAME: dg-api
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg2://dg:dg@db:5432/dg_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
